@@ -63,3 +63,10 @@ footer { padding-block: 2rem; }
   .hero, .result-grid { grid-template-columns: 1fr; gap: 1.15rem; }
   .hero { margin-top: 1rem; }
 }
+
+.rag-answer { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; }
+.rag-answer:last-child { margin-bottom: 0; }
+.rag-sources { margin-top: 1.35rem; }
+.rag-sources article { scroll-margin-top: 1rem; }
+.rag-sources article:target { border-color: var(--teal); box-shadow: 0 0 0 2px #12615729; }
+.citation { font-weight: 700; white-space: nowrap; }

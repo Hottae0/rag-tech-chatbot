@@ -9,3 +9,12 @@ __pycache__/
 .DS_Store
 .pytest_cache/
 /data/papers.json
+
+# Local releases, credentials, logs, and model weights
+/release/
+/.aws/
+/models/
+*.zip
+*.log
+*.gguf
+*.safetensors

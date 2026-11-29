@@ -9,6 +9,7 @@ from collector import openalex_client as client
 from collector.build_graph import ROOT, build_graph, public_catalog
 from retrieval.bm25_search import BM25Search, query_keywords
 from retrieval.graph_retrieval import expand_evidence, retrieve
+from scripts.package_week3 import package
 
 FIXTURE = Path(__file__).parent / "fixtures/openalex_works.json"
 W101 = "https://openalex.org/W101"
@@ -176,7 +177,18 @@ def test_catalog_excludes_private_fields_and_secrets(monkeypatch, papers):
         assert "Bearer " not in serialized
 
 
-def test_static_deployment_files_match():
-    for filename in ("index.html", "app.js", "style.css", "catalog.json"):
-        assert (ROOT / "frontend" / filename).read_bytes() == (ROOT / "docs" / filename).read_bytes()
-    assert (ROOT / "docs/catalog.json").read_bytes() == (ROOT / "data/catalog.json").read_bytes()
+def test_static_deployment_package(tmp_path):
+    api_base = "https://api.example.com/prod"
+    release = tmp_path / "release"
+    package(release, api_base)
+    web = release / "web"
+    assets = {"index.html", "app.js", "rag.js", "graph-search.html", "style.css", "catalog.json"}
+    assert {path.name for path in web.iterdir()} == assets
+    for filename in assets - {"index.html"}:
+        assert (web / filename).read_bytes() == (ROOT / "frontend" / filename).read_bytes()
+    index = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
+    assert (web / "index.html").read_text(encoding="utf-8") == index.replace(
+        'name="techbridge-api-base" content=""', f'name="techbridge-api-base" content="{api_base}"'
+    )
+    for catalog in (web / "catalog.json", ROOT / "docs/catalog.json"):
+        assert catalog.read_bytes() == (ROOT / "data/catalog.json").read_bytes()

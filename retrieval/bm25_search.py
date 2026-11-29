@@ -35,15 +35,18 @@ class BM25Search:
     def __init__(self, papers):
         self.papers = papers
         self.documents = [Counter(tokenize(
-            " ".join((paper["title"], paper.get("abstract", ""),
-                      (paper.get("primary_topic") or {}).get("name", "")))
+            " ".join((paper["title"], paper.get("abstract", ""), paper.get("summary", ""),
+                      (paper.get("primary_topic") or {}).get("name", ""),
+                      *paper.get("keywords", ())))
         )) for paper in papers]
         self.lengths = [sum(document.values()) for document in self.documents]
         self.average_length = sum(self.lengths) / max(len(self.documents), 1) or 1
         self.frequency = Counter(word for document in self.documents for word in document)
 
     def search(self, question, top_k=5):
-        terms = query_keywords(question)
+        return self.search_terms(query_keywords(question), top_k)
+
+    def search_terms(self, terms, top_k=5):
         hits = []
         for paper, document, length in zip(self.papers, self.documents, self.lengths):
             normalization = 1.5 * (0.25 + 0.75 * length / self.average_length)

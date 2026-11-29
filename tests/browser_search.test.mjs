@@ -35,3 +35,12 @@ test("source URL allowlist blocks external and unsafe targets", () => {
   assert.equal(sourceUrl("https://openalex.org/W101"), "https://openalex.org/W101");
   assert.equal(sourceUrl("https://doi.org/10.1234/test"), "https://doi.org/10.1234/test");
 });
+
+test("RAG source links are limited to HTTPS DOI records", async () => {
+  const { paperUrl } = await import("../frontend/rag.js");
+  assert.equal(paperUrl("https://doi.org/10.1109/cvpr.2019.00982"), "https://doi.org/10.1109/cvpr.2019.00982");
+  for (const input of ["javascript:alert(1)", "https://doi.org.evil/10.1109/test",
+    "http://doi.org/10.1109/test", "https://doi.org/10.1109/test\nhttps://evil.example/"]) {
+    assert.equal(paperUrl(input), null);
+  }
+});
